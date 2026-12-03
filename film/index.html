@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en" data-resolution="landscape">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Fraunces"; src: url("assets/fraunces.woff2") format("woff2"); font-weight: 400 800; font-style: normal; }
+      @font-face { font-family: "Fraunces"; src: url("assets/fraunces-italic.woff2") format("woff2"); font-weight: 400 600; font-style: italic; }
+      @font-face { font-family: "Outfit"; src: url("assets/outfit.woff2") format("woff2"); font-weight: 300 700; }
+
+      :root {
+        --ground: #140c0a;
+        --ink: #f6efe3;
+        --chili: #d61e24;
+        --chili-deep: #8c1014;
+        --brass: #d0a654;
+        --font-display: "Fraunces", Georgia, serif;
+        --font-body: "Outfit", Arial, sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; font-family: var(--font-body); color: var(--ink); }
+
+      /* persistent backdrop */
+      .backdrop { position: absolute; inset: 0; }
+      .glow { position: absolute; width: 1600px; height: 1600px; left: 50%; top: 50%; margin: -800px 0 0 -800px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(214,30,36,.42) 0%, rgba(140,16,20,.18) 38%, rgba(20,12,10,0) 68%); }
+      .weave { position: absolute; inset: -200px; opacity: .07;
+        background-image: repeating-linear-gradient(45deg, var(--brass) 0 2px, transparent 2px 46px), repeating-linear-gradient(-45deg, var(--brass) 0 2px, transparent 2px 46px); }
+      .vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 45%, rgba(0,0,0,.65) 100%); }
+      .ember { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: #ff8a3c; box-shadow: 0 0 14px 4px rgba(255,110,40,.55); opacity: 0; }
+
+      .clip { position: absolute; inset: 0; }
+
+      /* scene 1: logo */
+      .s1 { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .s1 .mark { width: 330px; height: auto; filter: drop-shadow(0 20px 60px rgba(214,30,36,.45)); }
+      .s1 .word { margin-top: 46px; display: flex; gap: 10px; font-family: var(--font-body); font-weight: 500; font-size: 92px; letter-spacing: .22em; }
+      .s1 .word span { display: inline-block; }
+      .s1 .tag { margin-top: 30px; font-family: var(--font-display); font-style: italic; font-size: 40px; color: var(--brass); letter-spacing: .02em; }
+      .s1 .rule { width: 0; height: 2px; background: var(--brass); margin-top: 26px; }
+
+      /* product scenes */
+      .prod .ghost { position: absolute; top: 50%; left: 0; transform: translateY(-50%); white-space: nowrap;
+        font-family: var(--font-display); font-weight: 800; font-size: 330px; line-height: 1; color: transparent;
+        -webkit-text-stroke: 2px rgba(246,239,227,.10); }
+      .prod .frame { position: absolute; right: 170px; top: 110px; width: 700px; height: 860px; border-radius: 28px; overflow: hidden;
+        box-shadow: 0 50px 120px rgba(0,0,0,.6), 0 0 0 1px rgba(208,166,84,.35); }
+      .prod .frame img { width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 55%; }
+      .prod .frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,.35)); }
+      .prod .corner { position: absolute; width: 120px; height: 120px; border: 2px solid var(--brass); }
+      .prod .corner.tl { right: 830px; top: 80px; border-right: 0; border-bottom: 0; }
+      .prod .corner.br { right: 140px; bottom: 80px; border-left: 0; border-top: 0; }
+      .prod .copy { position: absolute; left: 170px; top: 250px; width: 820px; }
+      .prod .num { font-family: var(--font-body); font-size: 30px; letter-spacing: .4em; color: var(--brass); text-transform: uppercase; }
+      .prod h2 { margin-top: 26px; font-family: var(--font-display); font-weight: 700; font-size: 132px; line-height: .98; letter-spacing: -.02em; }
+      .prod h2 em { font-style: italic; font-weight: 500; color: var(--chili); }
+      .prod h2 .line { display: block; overflow: hidden; padding-bottom: 8px; }
+      .prod h2 .line > span { display: inline-block; }
+      .prod p { margin-top: 36px; font-size: 34px; line-height: 1.45; color: rgba(246,239,227,.78); font-weight: 300; max-width: 700px; }
+      .prod .chip { display: inline-flex; align-items: center; gap: 14px; margin-top: 44px; padding: 16px 30px; border-radius: 999px;
+        border: 1.5px solid rgba(208,166,84,.6); font-size: 30px; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); }
+      .prod .chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--chili); }
+
+      /* promise scene */
+      .s5 { display: flex; align-items: center; justify-content: center; }
+      .s5 .row { display: flex; gap: 60px; }
+      .s5 .card { width: 440px; padding: 60px 40px; border-radius: 26px; text-align: center; background: rgba(246,239,227,.05);
+        border: 1px solid rgba(208,166,84,.35); }
+      .s5 .card b { display: block; font-family: var(--font-display); font-size: 104px; font-weight: 700; color: var(--chili); line-height: 1; }
+      .s5 .card span { display: block; margin-top: 22px; font-size: 34px; letter-spacing: .06em; }
+      .s5 .head { position: absolute; top: 170px; width: 100%; text-align: center; font-family: var(--font-display); font-size: 70px; font-weight: 600; }
+      .s5 .head em { color: var(--brass); font-weight: 500; }
+
+      /* end card */
+      .s6 { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      .s6 .logo { width: 360px; height: auto; }
+      .s6 h3 { margin-top: 40px; font-family: var(--font-display); font-size: 76px; font-weight: 600; line-height: 1.1; }
+      .s6 h3 em { color: #e0393e; }
+      .s6 .wa { margin-top: 44px; display: inline-flex; align-items: center; gap: 20px; padding: 24px 46px; border-radius: 999px;
+        background: #138a43; color: #fff; font-size: 38px; font-weight: 600; box-shadow: 0 20px 60px rgba(37,211,102,.35); }
+      .s6 .wa svg { width: 48px; height: 48px; }
+      .s6 .handle { margin-top: 30px; font-size: 30px; letter-spacing: .2em; color: rgba(246,239,227,.7); }
+
+      .wipe { position: absolute; inset: 0; background: var(--chili); transform: scaleX(0); transform-origin: left center; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="25" data-width="1920" data-height="1080">
+
+      <div class="backdrop clip" data-start="0" data-duration="25" data-track-index="0">
+        <div class="weave" id="weave"></div>
+        <div class="glow" id="glow"></div>
+        <div id="embers"></div>
+        <div class="vignette"></div>
+      </div>
+
+      <!-- 1. Logo reveal -->
+      <section class="clip s1" id="s1" data-start="0" data-duration="3.6" data-track-index="1">
+        <img class="mark" id="mark" src="assets/mark.png" alt="" />
+        <div class="word" id="word"><span>R</span><span>A</span><span>N</span><span>G</span><span>K</span><span>i</span><span>N</span><span>E</span></div>
+        <div class="rule" id="rule"></div>
+        <div class="tag" id="tag">The Authentic Northeast Taste</div>
+      </section>
+
+      <!-- 2. Smoked Pork -->
+      <section class="clip prod" id="s2" data-start="3.4" data-duration="5.4" data-track-index="2">
+        <div class="ghost">Smoked · Smoked · Smoked</div>
+        <div class="corner tl"></div><div class="corner br"></div>
+        <div class="frame"><img src="assets/smoked-pork-pickle.jpg" alt="" /></div>
+        <div class="copy">
+          <div class="num">01 — Signature</div>
+          <h2><span class="line"><span>Smoked</span></span><span class="line"><span><em>Pork</em> Pickle</span></span></h2>
+          <p>Wood-smoked pork, slow-cooked with fiery chillies and earthy spices.</p>
+          <div class="chip"><i></i>Rich · Smoky · Bold</div>
+        </div>
+      </section>
+
+      <!-- 3. Pork -->
+      <section class="clip prod" id="s3" data-start="8.6" data-duration="5.4" data-track-index="3">
+        <div class="ghost">Pork · Pork · Pork · Pork</div>
+        <div class="corner tl"></div><div class="corner br"></div>
+        <div class="frame"><img src="assets/pork-pickle.jpg" alt="" /></div>
+        <div class="copy">
+          <div class="num">02 — Classic</div>
+          <h2><span class="line"><span><em>Pork</em></span></span><span class="line"><span>Pickle</span></span></h2>
+          <p>Tender pork, savoury and perfectly spiced — the taste of home in every jar.</p>
+          <div class="chip"><i></i>Savoury · Fiery</div>
+        </div>
+      </section>
+
+      <!-- 4. Chicken -->
+      <section class="clip prod" id="s4" data-start="13.8" data-duration="5.4" data-track-index="4">
+        <div class="ghost">Chicken · Chicken · Chicken</div>
+        <div class="corner tl"></div><div class="corner br"></div>
+        <div class="frame"><img src="assets/chicken-pickle.jpg" alt="" /></div>
+        <div class="copy">
+          <div class="num">03 — Fan favourite</div>
+          <h2><span class="line"><span><em>Chicken</em></span></span><span class="line"><span>Pickle</span></span></h2>
+          <p>A spicy, savoury kick to lift your everyday meals.</p>
+          <div class="chip"><i></i>Spicy · Tangy</div>
+        </div>
+      </section>
+
+      <!-- 5. Promise -->
+      <section class="clip s5" id="s5" data-start="19.0" data-duration="3.0" data-track-index="5">
+        <div class="head">Made the <em>old way.</em></div>
+        <div class="row">
+          <div class="card"><b>0</b><span>Artificial Colours</span></div>
+          <div class="card"><b>100%</b><span>Homemade</span></div>
+          <div class="card"><b>0</b><span>Preservatives</span></div>
+        </div>
+      </section>
+
+      <!-- 6. End card -->
+      <section class="clip s6" id="s6" data-start="21.8" data-duration="3.2" data-track-index="6">
+        <img class="logo" id="endlogo" src="assets/logo-light.png" alt="" />
+        <h3>Taste the <em>Northeast.</em></h3>
+        <div class="wa" id="wa">
+          <svg viewBox="0 0 32 32" fill="#fff" aria-hidden="true"><path d="M16.04 3C8.86 3 3.03 8.82 3.03 16c0 2.29.6 4.53 1.74 6.5L3 29l6.68-1.75A12.95 12.95 0 0 0 16.04 29C23.2 29 29.03 23.18 29.03 16S23.2 3 16.04 3zm0 23.8c-1.98 0-3.92-.53-5.61-1.53l-.4-.24-3.96 1.04 1.06-3.86-.26-.4A10.76 10.76 0 0 1 5.25 16c0-5.95 4.84-10.8 10.8-10.8 5.95 0 10.79 4.85 10.79 10.8 0 5.96-4.84 10.8-10.8 10.8zm5.92-8.09c-.32-.16-1.93-.95-2.23-1.06-.3-.11-.52-.16-.73.16-.22.33-.84 1.06-1.03 1.28-.19.22-.38.24-.7.08-.33-.16-1.38-.51-2.62-1.62-.97-.86-1.62-1.93-1.81-2.26-.19-.32-.02-.5.14-.66.15-.15.33-.38.49-.57.16-.19.22-.33.32-.54.11-.22.06-.41-.02-.57-.08-.16-.73-1.77-1-2.42-.27-.64-.54-.55-.73-.56h-.63c-.22 0-.57.08-.87.41-.3.32-1.14 1.11-1.14 2.72 0 1.6 1.17 3.15 1.33 3.37.16.22 2.3 3.5 5.56 4.91.78.34 1.38.54 1.86.69.78.25 1.49.21 2.05.13.63-.09 1.93-.79 2.2-1.55.27-.76.27-1.41.19-1.55-.08-.14-.3-.22-.62-.38z"/></svg>
+          Order on WhatsApp
+        </div>
+        <div class="handle">@RANGKINE20</div>
+      </section>
+
+      <div class="wipe" id="wipe1"></div>
+    </div>
+
+    <script>
+      // deterministic pseudo-random for ember particles
+      let seed = 7;
+      const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+      const embersEl = document.getElementById("embers");
+      const embers = [];
+      for (let i = 0; i < 34; i++) {
+        const e = document.createElement("div");
+        e.className = "ember";
+        e.style.left = (rnd() * 1920).toFixed(0) + "px";
+        e.style.top = (980 + rnd() * 200).toFixed(0) + "px";
+        const s = 3 + rnd() * 7;
+        e.style.width = e.style.height = s.toFixed(1) + "px";
+        embersEl.appendChild(e);
+        embers.push({ el: e, delay: rnd() * 20, dur: 4 + rnd() * 4, drift: (rnd() - .5) * 260 });
+      }
+
+      const tl = gsap.timeline({ paused: true });
+
+      // backdrop drift
+      tl.fromTo("#weave", { x: 0, y: 0 }, { x: -92, y: -92, duration: 25, ease: "none" }, 0);
+      tl.fromTo("#glow", { scale: .75, opacity: .55 }, { scale: 1, opacity: 1, duration: 2.2, ease: "power2.out" }, 0);
+      tl.to("#glow", { x: 380, duration: 5, ease: "sine.inOut" }, 3.4);
+      tl.to("#glow", { x: -300, duration: 5, ease: "sine.inOut" }, 8.6);
+      tl.to("#glow", { x: 380, duration: 5, ease: "sine.inOut" }, 13.8);
+      tl.to("#glow", { x: 0, scale: 1.15, duration: 3, ease: "sine.inOut" }, 19.2);
+      embers.forEach(({ el, delay, dur, drift }) => {
+        tl.fromTo(el, { y: 0, x: 0, opacity: 0 }, { y: -1150, x: drift, duration: dur, ease: "none" }, delay);
+        tl.to(el, { opacity: .9, duration: dur * .2, ease: "power1.out" }, delay);
+        tl.to(el, { opacity: 0, duration: dur * .35, ease: "power1.in" }, delay + dur * .65);
+      });
+
+      // 1. logo reveal
+      tl.fromTo("#mark", { scale: .55, rotation: -45, opacity: 1 }, { scale: 1, rotation: 0, opacity: 1, duration: 1.3, ease: "back.out(1.6)" }, 0);
+      tl.fromTo("#word span", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: .6, stagger: .06, ease: "power3.out" }, .9);
+      tl.fromTo("#rule", { width: 0 }, { width: 420, duration: .8, ease: "power2.inOut" }, 1.5);
+      tl.fromTo("#tag", { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: .7, ease: "power2.out" }, 1.8);
+      tl.to("#s1", { scale: 1.08, opacity: 0, duration: .5, ease: "power2.in" }, 3.1);
+
+      // transition wipes between scenes
+      [3.1, 8.3, 13.5, 18.7].forEach((t) => {
+        tl.fromTo("#wipe1", { scaleX: 0, transformOrigin: "left center" }, { scaleX: 1, duration: .3, ease: "power3.in" }, t);
+        tl.to("#wipe1", { scaleX: 0, transformOrigin: "right center", duration: .35, ease: "power3.out" }, t + .32);
+      });
+
+      // product scenes
+      const prod = (id, t0) => {
+        const q = (s) => `#${id} ${s}`;
+        tl.fromTo(q(".ghost"), { x: 0 }, { x: -800, duration: 5.4, ease: "none" }, t0);
+        tl.fromTo(q(".frame"), { y: 120, opacity: 0, rotation: 3 }, { y: 0, opacity: 1, rotation: 0, duration: .9, ease: "power3.out" }, t0 + .2);
+        tl.fromTo(q(".frame img"), { scale: 1.18 }, { scale: 1.0, duration: 5.0, ease: "sine.out" }, t0 + .2);
+        tl.fromTo(q(".corner"), { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .6, stagger: .1, ease: "power2.out" }, t0 + .6);
+        tl.fromTo(q(".num"), { x: -40, opacity: 0 }, { x: 0, opacity: 1, duration: .5, ease: "power2.out" }, t0 + .35);
+        tl.fromTo(q("h2 .line > span"), { yPercent: 110 }, { yPercent: 0, duration: .8, stagger: .12, ease: "power4.out" }, t0 + .45);
+        tl.fromTo(q("p"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "power2.out" }, t0 + .9);
+        tl.fromTo(q(".chip"), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "back.out(2)" }, t0 + 1.1);
+        tl.to(q(".copy"), { x: -60, opacity: 0, duration: .4, ease: "power2.in" }, t0 + 4.85);
+        tl.to(q(".frame"), { x: 80, opacity: 0, duration: .4, ease: "power2.in" }, t0 + 4.85);
+      };
+      prod("s2", 3.4);
+      prod("s3", 8.6);
+      prod("s4", 13.8);
+
+      // 5. promise
+      tl.fromTo("#s5 .head", { y: -40, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "power3.out" }, 19.2);
+      tl.fromTo("#s5 .card", { y: 90, opacity: 0, scale: .9 }, { y: 0, opacity: 1, scale: 1, duration: .7, stagger: .15, ease: "back.out(1.7)" }, 19.4);
+      tl.to("#s5", { opacity: 0, scale: .96, duration: .4, ease: "power2.in" }, 21.55);
+
+      // 6. end card
+      tl.fromTo("#endlogo", { scale: .7, opacity: 0 }, { scale: 1, opacity: 1, duration: .8, ease: "back.out(1.5)" }, 21.9);
+      tl.fromTo("#s6 h3", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: .6, ease: "power2.out" }, 22.2);
+      tl.fromTo("#wa", { y: 30, opacity: 0, scale: .9 }, { y: 0, opacity: 1, scale: 1, duration: .6, ease: "back.out(2)" }, 22.4);
+      tl.to("#wa", { scale: 1.06, duration: .35, yoyo: true, repeat: 1, ease: "sine.inOut" }, 23.6);
+      tl.fromTo("#s6 .handle", { opacity: 0 }, { opacity: 1, duration: .5 }, 22.6);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
